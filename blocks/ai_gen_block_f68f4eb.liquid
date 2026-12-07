@@ -1,0 +1,246 @@
+{% doc %}
+  @prompt
+    Create a customization that hides product prices on collection sections displayed on the homepage, while keeping prices visible on all other pages (e.g., collection pages, product pages, search results). This should target only the homepage context using Liquid template detection or CSS scoped to the home template, without affecting price display elsewhere on the site., it doesn't hide the prices - I have 'remove completely' selected
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% if template.name == 'index' %}
+  {% style %}
+    .ai-homepage-price-hider-{{ ai_gen_id }} {
+      display: block;
+    }
+
+    {% if block.settings.hide_method == 'remove' %}
+      .price,
+      .price__container,
+      .price__regular,
+      .price__sale,
+      .card__information .price,
+      .card-information .price,
+      .product-card__price,
+      .product__price,
+      .grid-product__price,
+      .card__badge,
+      .price-item,
+      .price-wrapper,
+      [class*="price"],
+      .caption-with-letter-spacing,
+      .card__content .caption-with-letter-spacing {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+      }
+    {% elsif block.settings.hide_method == 'hide_space' %}
+      .price,
+      .price__container,
+      .price__regular,
+      .price__sale,
+      .card__information .price,
+      .card-information .price,
+      .product-card__price,
+      .product__price,
+      .grid-product__price,
+      .card__badge,
+      .price-item,
+      .price-wrapper,
+      [class*="price"],
+      .caption-with-letter-spacing,
+      .card__content .caption-with-letter-spacing {
+        visibility: hidden !important;
+        opacity: 0 !important;
+      }
+    {% endif %}
+
+    {% if block.settings.show_custom_text and block.settings.custom_text != blank %}
+      .card__information::after,
+      .card-information::after {
+        content: "{{ block.settings.custom_text }}";
+        display: block;
+        margin-top: 8px;
+        color: {{ block.settings.custom_text_color }};
+        font-size: {{ block.settings.custom_text_size }}px;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+    {% endif %}
+
+    {% if block.settings.show_diagnostic %}
+      .ai-diagnostic-banner-{{ ai_gen_id }} {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: #103948;
+        color: #fcfcfc;
+        padding: 15px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        z-index: 9999;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        max-width: 300px;
+      }
+
+      .ai-diagnostic-banner-{{ ai_gen_id }} strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 16px;
+      }
+
+      .ai-diagnostic-banner-{{ ai_gen_id }} p {
+        margin: 4px 0;
+        font-size: 13px;
+      }
+
+      .ai-diagnostic-highlight-{{ ai_gen_id }} .price,
+      .ai-diagnostic-highlight-{{ ai_gen_id }} .price__container,
+      .ai-diagnostic-highlight-{{ ai_gen_id }} .caption-with-letter-spacing {
+        outline: 3px solid #bc5631 !important;
+        outline-offset: 2px;
+        background-color: rgba(188, 86, 49, 0.1) !important;
+      }
+    {% endif %}
+  {% endstyle %}
+
+  <div
+    class="ai-homepage-price-hider-{{ ai_gen_id }} {% if block.settings.show_diagnostic %}ai-diagnostic-highlight-{{ ai_gen_id }}{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {% if block.settings.show_diagnostic %}
+      <div class="ai-diagnostic-banner-{{ ai_gen_id }}">
+        <strong>Price Hide Diagnostic</strong>
+        <p>✓ Template: {{ template.name }}</p>
+        <p>✓ Hiding: {{ block.settings.hide_method }}</p>
+        <p>Price elements outlined in orange</p>
+        <p style="margin-top: 8px; font-size: 11px; opacity: 0.8;">
+          Turn off diagnostic mode once confirmed
+        </p>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    (function() {
+      class HomepagePriceHider{{ ai_gen_id }} extends HTMLElement {
+        constructor() {
+          super();
+        }
+
+        connectedCallback() {
+          {% if block.settings.show_diagnostic %}
+            this.logPriceElements();
+          {% endif %}
+        }
+
+        logPriceElements() {
+          const priceSelectors = [
+            '.price',
+            '.price__container',
+            '.price__regular',
+            '.price__sale',
+            '.card__information .price',
+            '.product-card__price',
+            '.caption-with-letter-spacing',
+            '[class*="price"]'
+          ];
+
+          console.group('🔍 Homepage Price Elements Found:');
+          priceSelectors.forEach(selector => {
+            const elements = document.querySelectorAll(selector);
+            if (elements.length > 0) {
+              console.log(`${selector}: ${elements.length} element(s)`);
+              elements.forEach((el, index) => {
+                console.log(`  [${index}]`, el);
+              });
+            }
+          });
+          console.groupEnd();
+        }
+      }
+
+      if (!customElements.get('homepage-price-hider-{{ ai_gen_id }}')) {
+        customElements.define('homepage-price-hider-{{ ai_gen_id }}', HomepagePriceHider{{ ai_gen_id }});
+      }
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Hide homepage prices",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Visibility"
+    },
+    {
+      "type": "paragraph",
+      "content": "This block only works on the homepage. Prices remain visible on collection pages, product pages, and search results."
+    },
+    {
+      "type": "select",
+      "id": "hide_method",
+      "label": "Hide method",
+      "options": [
+        {
+          "value": "remove",
+          "label": "Remove completely"
+        },
+        {
+          "value": "hide_space",
+          "label": "Hide but keep space"
+        }
+      ],
+      "default": "remove"
+    },
+    {
+      "type": "header",
+      "content": "Custom text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_custom_text",
+      "label": "Show custom text instead of price",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "custom_text",
+      "label": "Custom text",
+      "default": "View details"
+    },
+    {
+      "type": "color",
+      "id": "custom_text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "custom_text_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Diagnostic mode"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_diagnostic",
+      "label": "Enable diagnostic mode",
+      "default": true,
+      "info": "Shows which price elements are detected and highlights them in orange. Check browser console for details. Turn off once confirmed."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hide homepage prices"
+    }
+  ]
+}
+{% endschema %}

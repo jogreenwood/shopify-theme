@@ -1,0 +1,137 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "slideshow": {
+      "type": "slideshow",
+      "blocks": {
+        "slide-0": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Themis_d18210d9-a4fb-4215-9652-40384b44e6b5.jpg",
+            "image_overlay_opacity": 0,
+            "heading": "",
+            "heading_size": "medium",
+            "subheading": "",
+            "button_label": "",
+            "link": "",
+            "button_style_secondary": false,
+            "show_text_box": false,
+            "box_align": "middle-center",
+            "text_alignment": "center",
+            "text_alignment_mobile": "center",
+            "color_scheme": "scheme-1"
+          }
+        }
+      },
+      "block_order": [
+        "slide-0"
+      ],
+      "custom_css": [
+        ".page-width {padding: 0;}"
+      ],
+      "settings": {
+        "layout": "full_bleed",
+        "slide_height": "adapt_image",
+        "slider_visual": "dots",
+        "auto_rotate": true,
+        "change_slides_speed": 3,
+        "image_behavior": "none",
+        "show_text_below": false,
+        "accessibility_info": "Slideshow about our brand."
+      }
+    },
+    "blocks_WRGyLt": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_f68f4eb_ccpxGQ": {
+          "type": "ai_gen_block_f68f4eb",
+          "settings": {
+            "hide_method": "remove",
+            "show_custom_text": false,
+            "custom_text": "View details",
+            "custom_text_color": "#333333",
+            "custom_text_size": 14,
+            "show_diagnostic": true
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_f68f4eb_ccpxGQ"
+      ],
+      "name": "Hide homepage prices",
+      "settings": {}
+    },
+    "featured-collection": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "sculpture",
+        "products_to_show": 25,
+        "title": "",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 3,
+        "enable_desktop_slider": false,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-1",
+        "image_ratio": "portrait",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "1",
+        "swipe_on_mobile": false,
+        "padding_top": 28,
+        "padding_bottom": 0
+      }
+    },
+    "1780226667d1a1644c": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "17802270591a0b3d80": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "17852487974ffa12f4": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "1785249238c4459216": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "1785249397dbe68ed1": {
+      "type": "_blocks",
+      "settings": {}
+    },
+    "1787770027f8e81c16": {
+      "type": "_blocks",
+      "settings": {}
+    }
+  },
+  "order": [
+    "slideshow",
+    "blocks_WRGyLt",
+    "featured-collection",
+    "1780226667d1a1644c",
+    "17802270591a0b3d80",
+    "17852487974ffa12f4",
+    "1785249238c4459216",
+    "1785249397dbe68ed1",
+    "1787770027f8e81c16"
+  ]
+}
