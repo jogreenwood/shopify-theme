@@ -45,8 +45,19 @@
   endif
 -%}
 
+{%- liquid
+  assign image_widths = '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'
+  assign image_max_width = 1946
+  assign tablet_size = 'calc((100vw - 11.5rem) / 2)'
+  if section.settings.media_size == 'full'
+    assign image_widths = image_widths | append: ', 2200, 2600, 3000, 3400'
+    assign image_max_width = 3400
+    assign tablet_size = 'calc(100vw - 10rem)'
+  endif
+-%}
+
 {%- capture sizes -%}
-  (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | times: media_width | divided_by: desktop_columns | round }}px, (min-width: 990px) calc({{ media_width | times: 100 | divided_by: desktop_columns }}vw - 10rem), (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw / {{ mobile_columns }} - 4rem)
+  (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | times: media_width | divided_by: desktop_columns | round }}px, (min-width: 990px) calc({{ media_width | times: 100 | divided_by: desktop_columns }}vw - 10rem), (min-width: 750px) {{ tablet_size }}, calc(100vw / {{ mobile_columns }} - 4rem)
 {%- endcapture -%}
 
 <div
@@ -80,12 +91,12 @@
     <div class="product__media media media--transparent">
       {{
         media.preview_image
-        | image_url: width: 1946
+        | image_url: width: image_max_width
         | image_tag:
           class: image_class,
           loading: lazy,
           sizes: sizes,
-          widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'
+          widths: image_widths
       }}
     </div>
     <button
@@ -122,11 +133,11 @@
       </span>
       {{
         media.preview_image
-        | image_url: width: 1946
+        | image_url: width: image_max_width
         | image_tag:
           loading: lazy,
           sizes: sizes,
-          widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'
+          widths: image_widths
       }}
     </button>
     <template>

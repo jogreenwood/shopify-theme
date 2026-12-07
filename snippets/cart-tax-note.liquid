@@ -1,0 +1,80 @@
+{%- comment -%}
+  Renders the tax / duties / shipping note shown under the cart total.
+
+  The "shipping calculated at checkout" wording is only shown when at least one
+  item in the cart needs shipping. An item does not need shipping if it is in the
+  "masterclasses" collection, or if it is not a physical product in Shopify.
+
+  Usage:
+  {% render 'cart-tax-note' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign cart_needs_shipping = false
+  for item in cart.items
+    if item.requires_shipping == false
+      continue
+    endif
+
+    assign is_masterclass = false
+    for collection in item.product.collections
+      if collection.handle == 'masterclasses'
+        assign is_masterclass = true
+        break
+      endif
+    endfor
+
+    unless is_masterclass
+      assign cart_needs_shipping = true
+      break
+    endunless
+  endfor
+-%}
+
+{%- if cart_needs_shipping -%}
+  {%- if cart.duties_included and cart.taxes_included -%}
+    {%- if shop.shipping_policy.body == blank -%}
+      {{ 'sections.cart.duties_and_taxes_included_shipping_at_checkout_without_policy' | t }}
+    {%- else -%}
+      {{
+        'sections.cart.duties_and_taxes_included_shipping_at_checkout_with_policy_html'
+        | t: link: shop.shipping_policy.url
+      }}
+    {%- endif -%}
+  {%- elsif cart.duties_included == false and cart.taxes_included -%}
+    {%- if shop.shipping_policy.body == blank -%}
+      {{ 'sections.cart.taxes_included_shipping_at_checkout_without_policy' | t }}
+    {%- else -%}
+      {{
+        'sections.cart.taxes_included_shipping_at_checkout_with_policy_html'
+        | t: link: shop.shipping_policy.url
+      }}
+    {%- endif -%}
+  {%- elsif cart.duties_included and cart.taxes_included == false -%}
+    {%- if shop.shipping_policy.body == blank -%}
+      {{ 'sections.cart.duties_included_taxes_at_checkout_shipping_at_checkout_without_policy' | t }}
+    {%- else -%}
+      {{
+        'sections.cart.duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_html'
+        | t: link: shop.shipping_policy.url
+      }}
+    {%- endif -%}
+  {%- elsif cart.duties_included == false and cart.taxes_included == false -%}
+    {%- if shop.shipping_policy.body == blank -%}
+      {{ 'sections.cart.taxes_at_checkout_shipping_at_checkout_without_policy' | t }}
+    {%- else -%}
+      {{
+        'sections.cart.taxes_at_checkout_shipping_at_checkout_with_policy_html'
+        | t: link: shop.shipping_policy.url
+      }}
+    {%- endif -%}
+  {%- endif -%}
+{%- else -%}
+  {%- if cart.duties_included and cart.taxes_included -%}
+    {{ 'products.product.duties_and_taxes_included' | t }}
+  {%- elsif cart.taxes_included -%}
+    {{ 'products.product.taxes_included' | t }}
+  {%- elsif cart.duties_included -%}
+    {{ 'products.product.duties_included' | t }}
+  {%- endif -%}
+{%- endif -%}

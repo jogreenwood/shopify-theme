@@ -1,0 +1,79 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "intro": {
+      "type": "rich-text",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Masterclasses",
+            "heading_size": "h1"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Ellen runs 4 portrait sculpture classes per year as well as various figure sculpture classes. These are all held in her personal studio in London SE8. These immersive sessions are limited to no more than 6 students and are suitable for artists at all levels of experience wishing to enhance their skills in observational work. Ellen endeavours to make your time in the studio a warm, inclusive, fun and supportive experience. The studio is in a vibrant part of London, accessible within a 15 minute walk from either Deptford, New Cross or New Cross Gate stations. There are shops and cafes nearby.&nbsp;<br/><br/>For all sculpture workshops you will:</p><ul><li>Get hands-on experience of working in water-based modelling clay.</li><li>Learn how to approach working from life with top London professional models.</li><li>See Ellen working on her own sculpture & pick up lots of useful tips.</li><li>Experience a working sculptors studio.</li><li>Study the work of other figurative sculptors.</li><li>Learn about surface anatomy.</li><li>Have your piece fired after the class.<br/><br/></li></ul><p>All masterclasses currently take place at <a href=\"/pages/acme-studios\">Acme Studios, Deptford, London SE8</a>. Click the link for the address, a map and how to get there.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text"
+      ],
+      "settings": {
+        "desktop_content_position": "left",
+        "content_alignment": "left",
+        "color_scheme": "scheme-1",
+        "full_width": true,
+        "full_width_text": true,
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "banner": {
+      "type": "main-collection-banner",
+      "disabled": true,
+      "settings": {
+        "show_collection_description": false,
+        "show_collection_image": false,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "settings": {
+        "card_layout": "masterclass",
+        "products_per_page": 12,
+        "columns_desktop": 3,
+        "columns_mobile": "2",
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "enable_filtering": false,
+        "filter_type": "horizontal",
+        "enable_sorting": false,
+        "padding_top": 0,
+        "padding_bottom": 60
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "banner",
+    "product-grid"
+  ]
+}

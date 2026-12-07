@@ -240,8 +240,8 @@ body:has(.section-header .drawer-menu) .announcement-bar-section .page-width {
 
 .text-body {
   font-size: 1.5rem;
-  letter-spacing: 0.06rem;
-  line-height: calc(1 + 0.8 / var(--font-body-scale));
+  letter-spacing: 0;
+  line-height: 1.4;
   font-family: var(--font-body-family);
   font-style: var(--font-body-style);
   font-weight: var(--font-body-weight);
@@ -262,8 +262,8 @@ h5,
   font-style: var(--font-heading-style);
   font-weight: var(--font-heading-weight);
   color: rgb(var(--color-foreground));
-  letter-spacing: calc(var(--font-heading-scale) * 0.06rem);
-  line-height: calc(1 + 0.3 / max(1, var(--font-heading-scale)));
+  letter-spacing: 0;
+  line-height: 1.25;
   word-break: break-word;
 }
 
@@ -274,7 +274,7 @@ h5,
 
 .hxl {
   font-size: calc(var(--font-heading-scale) * 5rem);
-  line-height: calc(1 + 0.3 / max(1, var(--font-heading-scale)));
+  line-height: 1.25;
 }
 
 @media only screen and (min-width: 750px) {
@@ -329,11 +329,20 @@ h3,
   }
 }
 
+/* Heading 4 uses the body font in bold, 2px larger than body text */
 h4,
 .h4 {
-  font-family: var(--font-heading-family);
-  font-style: var(--font-heading-style);
-  font-size: calc(var(--font-heading-scale) * 1.5rem);
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight-bold);
+  font-size: calc(1.5rem + 2px);
+}
+
+@media only screen and (min-width: 750px) {
+  h4,
+  .h4 {
+    font-size: calc(1.6rem + 2px);
+  }
 }
 
 h5,
@@ -860,8 +869,8 @@ summary::-webkit-details-marker {
 
 .subtitle {
   font-size: 1.8rem;
-  line-height: calc(1 + 0.8 / var(--font-body-scale));
-  letter-spacing: 0.06rem;
+  line-height: 1.4;
+  letter-spacing: 0;
   color: rgba(var(--color-foreground), 0.7);
 }
 

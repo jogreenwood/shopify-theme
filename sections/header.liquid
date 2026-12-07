@@ -113,7 +113,67 @@
     }
   }
 
+  /* Title on the right: the menu gets all the free space on the left */
+  @media screen and (min-width: 990px) {
+    .header--middle-right:not(.drawer-menu) {
+      grid-template-areas: 'navigation heading icons';
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: 2rem;
+    }
+
+    .header--middle-right .header__heading,
+    .header--middle-right .header__heading-link {
+      justify-self: end;
+      text-align: right;
+    }
+
+    /* Line up the bottom of the title text with the bottom of the menu text */
+    .header--middle-right .header__heading,
+    .header--middle-right > .header__heading-link,
+    .header--middle-right .header__inline-menu {
+      align-self: last baseline;
+    }
+
+    /* Keep menu items on one line so we can tell when they no longer fit */
+    .header--collapsible-menu .header__inline-menu {
+      min-width: 0;
+    }
+
+    .header--collapsible-menu .header__inline-menu > .list-menu--inline {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    /* Menu doesn't fit: hide it and show the menu (burger) icon instead */
+    .header--menu-collapsed .header__inline-menu {
+      display: none;
+    }
+
+    .header.header--menu-collapsed header-drawer {
+      display: block;
+      grid-area: navigation;
+      justify-self: start;
+    }
+
+    .header--top-center.header--menu-collapsed header-drawer {
+      grid-area: left-icons;
+    }
+
+    .header--top-left.header--menu-collapsed,
+    .header--middle-left.header--menu-collapsed {
+      grid-template-areas: 'navigation heading icons';
+      grid-template-columns: auto 1fr auto;
+      column-gap: 1rem;
+    }
+
+    .header--top-center.header--menu-collapsed {
+      grid-template-areas: 'left-icons heading icons';
+      grid-template-columns: 1fr auto 1fr;
+    }
+  }
+
 </style>
+
 
 {%- style -%}
   .header {
@@ -170,7 +230,7 @@
       assign localization_forms = true
     endif
   -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}">
+  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if section.settings.menu != blank and section.settings.menu_type_desktop != 'drawer' and section.settings.collapse_menu_when_full %} header--collapsible-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}">
     {%- liquid
       if section.settings.menu != blank
         render 'header-drawer'
@@ -181,7 +241,7 @@
       endif
     -%}
 
-    {%- if section.settings.logo_position != 'middle-center' -%}
+    {%- if section.settings.logo_position != 'middle-center' and section.settings.logo_position != 'middle-right' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
       {%- endif -%}
@@ -221,7 +281,7 @@
       endif
     %}
 
-    {%- if section.settings.logo_position == 'middle-center' -%}
+    {%- if section.settings.logo_position == 'middle-center' or section.settings.logo_position == 'middle-right' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
       {%- endif -%}
@@ -332,6 +392,42 @@
     </div>
   </header>
 </{{ header_tag }}>
+
+<script>
+  // Switch the desktop menu to the menu (burger) icon when its items don't fit on one line.
+  (function () {
+    const header = document.querySelector('.header--collapsible-menu');
+    if (!header) return;
+
+    const desktop = window.matchMedia('(min-width: 990px)');
+    let frame;
+
+    function update() {
+      // Show the menu briefly (no repaint happens in between) so it can be measured.
+      header.classList.remove('header--menu-collapsed');
+      if (!desktop.matches) return;
+
+      const nav = header.querySelector('.header__inline-menu');
+      const list = nav && nav.querySelector('.list-menu--inline');
+      if (!list) return;
+
+      if (list.scrollWidth > nav.clientWidth + 1) {
+        header.classList.add('header--menu-collapsed');
+      }
+    }
+
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener('resize', schedule);
+    desktop.addEventListener('change', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    window.addEventListener('load', schedule);
+  })();
+</script>
 
 {%- if settings.cart_type == "notification" -%}
   {%- render 'cart-notification', color_scheme: section.settings.color_scheme, desktop_menu_type: section.settings.menu_type_desktop -%}
@@ -514,6 +610,10 @@
         {
           "value": "middle-center",
           "label": "t:sections.header.settings.logo_position.options__4.label"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right (menu on the left)"
         }
       ],
       "default": "middle-left",
@@ -561,6 +661,13 @@
       ],
       "default": "dropdown",
       "label": "t:sections.header.settings.menu_type_desktop.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapse_menu_when_full",
+      "default": true,
+      "label": "Switch to menu icon when the menu doesn't fit",
+      "info": "On larger screens, shows the menu icon instead of the menu whenever the menu items won't fit on one line."
     },
     {
       "type": "select",

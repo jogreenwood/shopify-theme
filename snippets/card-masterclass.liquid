@@ -1,0 +1,137 @@
+{%- comment -%}
+  Course-style product card used on the masterclasses collection page.
+
+  Shows: photo, title, start date (or "Ended"), spaces available (or "Fully booked"),
+  price and a "Book now" button (or "View course" when ended / fully booked).
+
+  Data used:
+  - Location: product metafield custom.location
+  - Start date: product metafield custom.start_date (type: Date). The course counts as
+    ended from that date onwards.
+  - Spaces: the product's tracked inventory (sum of all variants)
+
+  Accepts:
+  - card_product: {Object} Product
+  - media_aspect_ratio: {String} 'adapt', 'portrait' or 'square'
+  - lazy_load: {Boolean}
+
+  Usage:
+  {% render 'card-masterclass', card_product: product, media_aspect_ratio: 'adapt', lazy_load: true %}
+{%- endcomment -%}
+
+{%- liquid
+  assign ratio = 1
+  if media_aspect_ratio == 'portrait'
+    assign ratio = 0.8
+  elsif media_aspect_ratio == 'adapt' and card_product.featured_media
+    assign ratio = card_product.featured_media.aspect_ratio
+  endif
+  if ratio == 0 or ratio == null
+    assign ratio = 1
+  endif
+
+  assign start_date = card_product.metafields.custom.start_date.value
+  assign has_ended = false
+  if start_date != blank
+    assign today = 'now' | date: '%Y%m%d' | plus: 0
+    assign start_day = start_date | date: '%Y%m%d' | plus: 0
+    if start_day <= today
+      assign has_ended = true
+    endif
+  endif
+
+  assign tracks_inventory = false
+  assign spaces = 0
+  for variant in card_product.variants
+    if variant.inventory_management == 'shopify'
+      assign tracks_inventory = true
+      if variant.inventory_quantity > 0
+        assign spaces = spaces | plus: variant.inventory_quantity
+      endif
+    endif
+  endfor
+
+  assign fully_booked = false
+  if card_product.available == false
+    assign fully_booked = true
+  elsif tracks_inventory and spaces < 1
+    assign fully_booked = true
+  endif
+
+  assign can_book = true
+  if has_ended or fully_booked
+    assign can_book = false
+  endif
+-%}
+
+<div class="masterclass-card">
+  <a href="{{ card_product.url }}" class="masterclass-card__media" style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;" tabindex="-1" aria-hidden="true">
+    {%- if card_product.featured_media -%}
+      {%- liquid
+        if lazy_load
+          assign loading = 'lazy'
+        else
+          assign loading = 'eager'
+        endif
+      -%}
+      {{
+        card_product.featured_media
+        | image_url: width: 1500
+        | image_tag:
+          loading: loading,
+          widths: '360, 533, 720, 940, 1066, 1500',
+          sizes: '(min-width: 990px) calc((100vw - 10rem) / 3), (min-width: 750px) calc((100vw - 10rem) / 2), calc(100vw - 3rem)',
+          alt: card_product.featured_media.alt
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </a>
+
+  <div class="masterclass-card__body">
+    <h3 class="masterclass-card__title h3">
+      <a href="{{ card_product.url }}" class="full-unstyled-link">{{ card_product.title | escape }}</a>
+    </h3>
+
+    {%- comment -%}
+      The date line and the status line are always output (blank when there is
+      nothing to show) so the lines line up across all cards in a row.
+    {%- endcomment -%}
+    {%- if start_date != blank and has_ended == false -%}
+      <p class="masterclass-card__date">Starts {{ start_date | date: '%-d %b %Y' }}</p>
+    {%- else -%}
+      <p class="masterclass-card__date" aria-hidden="true">&nbsp;</p>
+    {%- endif -%}
+
+    {%- assign course_location = card_product.metafields.custom.location | metafield_text -%}
+    {%- if course_location != blank -%}
+      <p class="masterclass-card__location">{{ course_location }}</p>
+    {%- else -%}
+      <p class="masterclass-card__location" aria-hidden="true">&nbsp;</p>
+    {%- endif -%}
+
+    {%- if has_ended -%}
+      <p class="masterclass-card__status">Ended</p>
+    {%- elsif fully_booked -%}
+      <p class="masterclass-card__status">Fully booked</p>
+    {%- elsif tracks_inventory -%}
+      <p class="masterclass-card__spaces">
+        {{- spaces }} {% if spaces == 1 %}space{% else %}spaces{% endif %} available
+      </p>
+    {%- else -%}
+      <p class="masterclass-card__status" aria-hidden="true">&nbsp;</p>
+    {%- endif -%}
+
+    <p class="masterclass-card__price">
+      {%- if card_product.price_varies -%}From {% endif -%}
+      {{- card_product.price | money_without_trailing_zeros | remove: ',' -}}
+    </p>
+
+    <a
+      href="{{ card_product.url }}"
+      class="masterclass-card__button button{% unless can_book %} button--secondary{% endunless %}"
+    >
+      {%- if can_book -%}Book now{%- else -%}View course{%- endif -%}
+    </a>
+  </div>
+</div>

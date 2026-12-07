@@ -73,9 +73,9 @@ endif {% endcomment %}
               <span>
                 <s class="price-item price-item--regular variant-item__old-price">
                   {% if settings.currency_code_enabled %}
-                    {{ compare_at_price | money_with_currency }}
+                    {{ compare_at_price | money_without_trailing_zeros | remove: ',' | append: ' ' | append: cart.currency.iso_code }}
                   {% else %}
-                    {{ compare_at_price | money }}
+                    {{ compare_at_price | money_without_trailing_zeros | remove: ',' }}
                   {% endif %}
                 </s>
               </span>
@@ -101,9 +101,9 @@ endif {% endcomment %}
           <span>
             <s class="price-item price-item--regular">
               {% if settings.currency_code_enabled %}
-                {{ compare_at_price | money_with_currency }}
+                {{ compare_at_price | money_without_trailing_zeros | remove: ',' | append: ' ' | append: cart.currency.iso_code }}
               {% else %}
-                {{ compare_at_price | money }}
+                {{ compare_at_price | money_without_trailing_zeros | remove: ',' }}
               {% endif %}
             </s>
           </span>

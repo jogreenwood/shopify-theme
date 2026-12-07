@@ -1,6 +1,9 @@
 {{ 'template-collection.css' | asset_url | stylesheet_tag }}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.card_layout == 'masterclass' -%}
+  {{ 'component-card-masterclass.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
 
 {% if section.settings.image_shape == 'blob' %}
   {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
@@ -165,6 +168,13 @@
                     style="--animation-order: {{ forloop.index }};"
                   {% endif %}
                 >
+                  {%- if section.settings.card_layout == 'masterclass' -%}
+                    {% render 'card-masterclass',
+                      card_product: product,
+                      media_aspect_ratio: section.settings.image_ratio,
+                      lazy_load: lazy_load
+                    %}
+                  {%- else -%}
                   {% render 'card-product',
                     card_product: product,
                     media_aspect_ratio: section.settings.image_ratio,
@@ -177,6 +187,7 @@
                     quick_add: section.settings.quick_add,
                     section_id: section.id
                   %}
+                  {%- endif -%}
                 </li>
                 {%- assign skip_card_product_styles = true -%}
               {%- endfor -%}
@@ -200,6 +211,17 @@
   "name": "t:sections.main-collection-product-grid.name",
   "class": "section",
   "settings": [
+    {
+      "type": "select",
+      "id": "card_layout",
+      "label": "Card layout",
+      "options": [
+        { "value": "standard", "label": "Standard product card" },
+        { "value": "masterclass", "label": "Course card (date, spaces, price, book button)" }
+      ],
+      "default": "standard",
+      "info": "Course cards use the product metafield custom.start_date (Date) and tracked inventory for spaces."
+    },
     {
       "type": "range",
       "id": "products_per_page",
