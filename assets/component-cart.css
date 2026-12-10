@@ -55,6 +55,14 @@ cart-items {
   display: block;
 }
 
+/* Empty cart: two "Continue shopping" buttons stacked, same width, with a gap before the footer */
+.cart__empty-buttons {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-bottom: 4rem;
+}
+
 .cart__items {
   position: relative;
   padding-bottom: 3rem;

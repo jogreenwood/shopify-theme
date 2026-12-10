@@ -190,6 +190,7 @@ if (!customElements.get('product-info')) {
           updateSourceFromDestination('Sku', ({ classList }) => classList.contains('hidden'));
           updateSourceFromDestination('Inventory', ({ innerText }) => innerText === '');
           updateSourceFromDestination('Volume');
+          updateSourceFromDestination('Variant-Description', ({ innerText }) => innerText.trim() === '');
           updateSourceFromDestination('Price-Per-Item', ({ classList }) => classList.contains('hidden'));
 
           this.updateQuantityRules(this.sectionId, html);
@@ -325,7 +326,7 @@ if (!customElements.get('product-info')) {
 
         this.quantityInput.min = min;
 
-        if (max) {
+        if (max !== null) {
           this.quantityInput.max = max;
         } else {
           this.quantityInput.removeAttribute('max');
@@ -352,7 +353,6 @@ if (!customElements.get('product-info')) {
 
       updateQuantityRules(sectionId, html) {
         if (!this.quantityInput) return;
-        this.setQuantityBoundries();
 
         const quantityFormUpdated = html.getElementById(`Quantity-Form-${sectionId}`);
         const selectors = ['.quantity__input', '.quantity__rules', '.quantity__label'];
@@ -387,6 +387,10 @@ if (!customElements.get('product-info')) {
             }
           }
         }
+
+        // Set min/max after copying the new variant's data-min/data-max (Dawn did this before,
+        // so the limit stayed at the previous variant's stock)
+        this.setQuantityBoundries();
       }
 
       get productForm() {

@@ -24,9 +24,9 @@
         "@media screen and (min-width: 750px) {.banner {width: calc(100% - 10rem); max-width: calc(var(--page-width) - 10rem); }}"
       ],
       "settings": {
-        "image": "shopify://shop_images/Acme_Propeller_Factory.webp",
+        "image": "shopify://shop_images/acme-propeller-factory.webp",
         "image_overlay_opacity": 0,
-        "image_height": "large",
+        "image_height": "adapt",
         "image_behavior": "none",
         "desktop_content_position": "middle-center",
         "desktop_content_alignment": "center",

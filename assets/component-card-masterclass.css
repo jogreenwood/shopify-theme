@@ -33,13 +33,25 @@
   padding: 2rem;
 }
 
+/* The title stays under the photo; everything after it sits at the bottom of the
+   card, so it lines up across a row even when the photos are different heights.
+   (The date line is always the first line after the title.) */
+.masterclass-card__body .masterclass-card__date {
+  margin-top: auto;
+}
+
 .masterclass-card__body p,
 .masterclass-card__title {
   margin: 0;
 }
 
 .masterclass-card__title {
-  margin-bottom: 1rem;
+  margin-bottom: 0;
+}
+
+/* Keep the bracketed date in a title, e.g. "(March 27)", on one line */
+.masterclass-card__title-date {
+  white-space: nowrap;
 }
 
 .masterclass-card__status,
@@ -52,8 +64,6 @@
   margin: 0.6rem 0 3rem;
 }
 
-/* Push the button to the bottom so buttons line up across cards of different heights */
 .masterclass-card__button {
-  margin-top: auto;
   width: 100%;
 }

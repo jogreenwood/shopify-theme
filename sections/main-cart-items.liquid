@@ -29,16 +29,18 @@
   <div class="page-width">
     <div class="title-wrapper-with-link">
       <h1 class="title title--primary">{{ 'sections.cart.title' | t }}</h1>
-      <a href="{{ routes.all_products_collection_url }}" class="underlined-link">
-        {{- 'general.continue_shopping' | t -}}
-      </a>
     </div>
 
     <div class="cart__warnings">
       <h1 class="cart__empty-text">{{ 'sections.cart.empty' | t }}</h1>
-      <a href="{{ routes.all_products_collection_url }}" class="button">
-        {{ 'general.continue_shopping' | t }}
-      </a>
+      <div class="cart__empty-buttons">
+        <a href="{{ collections['sculpture'].url | default: '/collections/sculpture' }}" class="button">
+          Continue Shopping Sculpture
+        </a>
+        <a href="{{ collections['masterclasses'].url | default: '/collections/masterclasses' }}" class="button">
+          Continue Shopping Masterclasses
+        </a>
+      </div>
 
       {%- if shop.customer_accounts_enabled and customer == null -%}
         <h2 class="cart__login-title">{{ 'sections.cart.login.title' | t }}</h2>
@@ -252,6 +254,17 @@
                                   {{- 'icon-minus.svg' | inline_asset_content -}}
                                 </span>
                               </button>
+                              {%- liquid
+                                # Highest quantity allowed: the quantity rule's max, capped at the stock level when stock is
+                                # tracked and overselling isn't allowed.
+                                assign item_quantity_max = item.variant.quantity_rule.max
+                                if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+                                  assign stock_available = item.variant.inventory_quantity | at_least: 0
+                                  if item_quantity_max == null or stock_available < item_quantity_max
+                                    assign item_quantity_max = stock_available
+                                  endif
+                                endif
+                              -%}
                               <input
                                 class="quantity__input"
                                 data-quantity-variant-id="{{ item.variant.id }}"
@@ -262,8 +275,8 @@
                                 data-cart-quantity="{{ cart | item_count_for_variant: item.variant.id }}"
                                 min="0"
                                 data-min="{{ item.variant.quantity_rule.min }}"
-                                {% if item.variant.quantity_rule.max != null %}
-                                  max="{{ item.variant.quantity_rule.max }}"
+                                {% if item_quantity_max != null %}
+                                  max="{{ item_quantity_max }}"
                                 {% endif %}
                                 step="{{ item.variant.quantity_rule.increment }}"
                                 {% # theme-check-enable %}

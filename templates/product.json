@@ -27,8 +27,8 @@
             "swatch_shape": "circle"
           }
         },
-        "variant_descriptions_description_PDEpxN": {
-          "type": "shopify://apps/variant-descriptions/blocks/description/23514619-b4d1-428b-952f-d533fb59f56f",
+        "variant_description": {
+          "type": "variant_description",
           "settings": {}
         },
         "quantity_selector": {
@@ -57,7 +57,7 @@
         "title",
         "price",
         "variant_picker",
-        "variant_descriptions_description_PDEpxN",
+        "variant_description",
         "quantity_selector",
         "buy_buttons",
         "description",

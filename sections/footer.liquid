@@ -303,8 +303,24 @@
           >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url -}}
         </small>
         <small class="copyright__content">{{ powered_by_link }}</small>
-        {%- if section.settings.show_policy -%}
-          <ul class="policies list-unstyled">
+        {%- liquid
+          # Extra footer links beside the policies. Each only shows once its page exists
+          # (Online Store > Pages), so "Booking policy" appears when that page is created.
+          assign booking_policy_page = pages['booking-policy']
+          assign contact_page = pages['contact']
+        -%}
+        <ul class="policies list-unstyled">
+          {%- capture booking_policy_link -%}
+            {%- if booking_policy_page != empty and booking_policy_page != blank -%}
+              <li>
+                <small class="copyright__content"
+                  ><a href="{{ booking_policy_page.url }}">{{ booking_policy_page.title | escape }}</a></small
+                >
+              </li>
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- assign booking_policy_shown = false -%}
+          {%- if section.settings.show_policy -%}
             {%- for policy in shop.policies -%}
               {%- if policy != blank -%}
                 <li>
@@ -312,10 +328,25 @@
                     ><a href="{{ policy.url }}">{{ policy.title | escape }}</a></small
                   >
                 </li>
+                {%- comment -%} Booking policy goes straight after the privacy policy {%- endcomment -%}
+                {%- if policy.url contains 'privacy-policy' -%}
+                  {{- booking_policy_link -}}
+                  {%- assign booking_policy_shown = true -%}
+                {%- endif -%}
               {%- endif -%}
             {%- endfor -%}
-          </ul>
-        {%- endif -%}
+          {%- endif -%}
+          {%- unless booking_policy_shown -%}
+            {{- booking_policy_link -}}
+          {%- endunless -%}
+          {%- if contact_page != empty and contact_page != blank -%}
+            <li>
+              <small class="copyright__content"
+                ><a href="{{ contact_page.url }}">{{ contact_page.title | escape }}</a></small
+              >
+            </li>
+          {%- endif -%}
+        </ul>
       </div>
     </div>
   </div>

@@ -271,6 +271,8 @@ class QuantityInput extends HTMLElement {
     }
     if (this.input.max) {
       const max = parseInt(this.input.max);
+      // Don't allow more than are available (e.g. a number typed straight into the box)
+      if (value > max) this.input.value = max;
       const buttonPlus = this.querySelector(".quantity__button[name='plus']");
       buttonPlus.classList.toggle('disabled', value >= max);
     }

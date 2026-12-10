@@ -22,9 +22,20 @@
   {%- endif -%}
   {%- if settings.social_instagram_link != blank -%}
     <li class="list-social__item">
-      <a href="{{ settings.social_instagram_link }}" class="link list-social__link">
+      <a href="{{ settings.social_instagram_link }}" class="link list-social__link" target="_blank" rel="noopener">
         <span class="svg-wrapper">
-          {{- 'icon-instagram.svg' | inline_asset_content -}}
+          {%- if class contains 'footer__list-social' -%}
+            {%- comment -%} Full-colour Instagram logo in the footer {%- endcomment -%}
+            <img
+              src="{{ 'instagram-logo.png' | asset_url }}"
+              alt=""
+              width="120"
+              height="120"
+              loading="lazy"
+            >
+          {%- else -%}
+            {{- 'icon-instagram.svg' | inline_asset_content -}}
+          {%- endif -%}
         </span>
         <span class="visually-hidden">{{ 'general.social.links.instagram' | t }}</span>
       </a>

@@ -285,6 +285,7 @@ product-info {
 
 .product__info-container .product-form,
 .product__info-container .product__description,
+.product__info-container .product__variant-description,
 .product__info-container .icon-with-text {
   margin: 2.5rem 0;
 }
@@ -1549,4 +1550,28 @@ a.product__text {
   .recipient-form > input[type='checkbox']:checked + label .icon-checkmark {
     border: none;
   }
+}
+
+/* Instalment message (Pay in 3 / Payments over 6 or 12 months) under Add to cart:
+   centred on the button (same max width) and a little closer to it.
+   The negative top margin collapses with the form's 2.5rem bottom margin, leaving 1.5rem. */
+.product__info-container > .product__installment {
+  margin-top: -1rem;
+  margin-bottom: 3.5rem; /* collapses with the description's 2.5rem top margin: 1rem more space */
+  max-width: 44rem;
+  text-align: center;
+}
+
+/* Side-by-side layout: lower the photo so its top lines up with the top of the title's
+   capital letters rather than the top of the h1's line box. 0.28em of the desktop h1 size
+   = the space above Montserrat's cap height at line-height 1.25. */
+@media screen and (min-width: 750px) {
+  .product:not(.product--full):not(.product--no-media) .product__media-wrapper {
+    padding-top: calc(var(--font-heading-scale) * 4rem * 0.28);
+  }
+}
+
+/* Bracketed date in the product title, e.g. "(Feb 27)": never split across lines */
+.product__title-date {
+  white-space: nowrap;
 }

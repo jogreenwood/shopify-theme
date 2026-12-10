@@ -2,7 +2,7 @@
   Course-style product card used on the masterclasses collection page.
 
   Shows: photo, title, start date (or "Ended"), spaces available (or "Fully booked"),
-  price and a "Book now" button (or "View course" when ended / fully booked).
+  price and a "View course" button (outlined when ended / fully booked).
 
   Data used:
   - Location: product metafield custom.location
@@ -90,18 +90,31 @@
 
   <div class="masterclass-card__body">
     <h3 class="masterclass-card__title h3">
-      <a href="{{ card_product.url }}" class="full-unstyled-link">{{ card_product.title | escape }}</a>
+      {%- comment -%}
+        Keep a bracketed date at the end of the title, e.g. "(March 27)", on one line.
+      {%- endcomment -%}
+      {%- liquid
+        assign card_title = card_product.title | escape
+        assign card_title_last_char = card_title | slice: -1
+        assign card_title_date = ''
+        if card_title contains ' (' and card_title_last_char == ')'
+          assign card_title_date = card_title | split: ' (' | last
+          assign card_title = card_title | remove_last: card_title_date | remove_last: ' ('
+        endif
+      -%}
+      <a href="{{ card_product.url }}" class="full-unstyled-link">
+        {{- card_title -}}
+        {%- if card_title_date != blank %} <span class="masterclass-card__title-date">({{ card_title_date }}</span>{% endif -%}
+      </a>
     </h3>
 
     {%- comment -%}
-      The date line and the status line are always output (blank when there is
-      nothing to show) so the lines line up across all cards in a row.
+      The start date isn't shown, but this blank line keeps its space. The start date
+      (custom.start_date) is still used to work out when a course has ended.
+      The status line is always output (blank when there is nothing to show) so the
+      lines line up across all cards in a row.
     {%- endcomment -%}
-    {%- if start_date != blank and has_ended == false -%}
-      <p class="masterclass-card__date">Starts {{ start_date | date: '%-d %b %Y' }}</p>
-    {%- else -%}
-      <p class="masterclass-card__date" aria-hidden="true">&nbsp;</p>
-    {%- endif -%}
+    <p class="masterclass-card__date" aria-hidden="true">&nbsp;</p>
 
     {%- assign course_location = card_product.metafields.custom.location | metafield_text -%}
     {%- if course_location != blank -%}
@@ -131,7 +144,7 @@
       href="{{ card_product.url }}"
       class="masterclass-card__button button{% unless can_book %} button--secondary{% endunless %}"
     >
-      {%- if can_book -%}Book now{%- else -%}View course{%- endif -%}
+      View course
     </a>
   </div>
 </div>

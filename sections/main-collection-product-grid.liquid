@@ -156,7 +156,51 @@
               "
             >
               {% assign skip_card_product_styles = false %}
-              {%- for product in collection.products -%}
+              {%- comment -%}
+                Course cards are listed by start date (metafield custom.start_date) unless the
+                visitor picks a sort order: upcoming courses soonest first, then courses with no
+                start date, then ended courses most recent first. Other layouts keep the
+                collection's own order. Each key is "group-date-position", so sorting the keys
+                as text gives the right order and the position finds the product again.
+              {%- endcomment -%}
+              {%- liquid
+                assign use_course_order = false
+                if section.settings.card_layout == 'masterclass' and collection.sort_by == blank
+                  assign use_course_order = true
+                endif
+                assign order_today = 'now' | date: '%Y%m%d' | plus: 0
+                assign order_keys = ''
+
+                for order_product in collection.products
+                  assign order_position = forloop.index0 | plus: 1000
+                  assign order_key = '0-00000000'
+
+                  if use_course_order
+                    assign order_start = order_product.metafields.custom.start_date.value
+                    if order_start == blank
+                      assign order_key = '2-00000000'
+                    else
+                      assign order_day = order_start | date: '%Y%m%d' | plus: 0
+                      if order_day <= order_today
+                        assign order_reverse_day = 99999999 | minus: order_day
+                        assign order_key = '3-' | append: order_reverse_day
+                      else
+                        assign order_key = '1-' | append: order_day
+                      endif
+                    endif
+                  endif
+
+                  unless forloop.first
+                    assign order_keys = order_keys | append: ','
+                  endunless
+                  assign order_keys = order_keys | append: order_key | append: '-' | append: order_position
+                endfor
+
+                assign order_keys = order_keys | split: ',' | sort
+              -%}
+              {%- for order_key in order_keys -%}
+                {%- assign product_index = order_key | split: '-' | last | minus: 1000 -%}
+                {%- assign product = collection.products[product_index] -%}
                 {% assign lazy_load = false %}
                 {%- if forloop.index > 2 -%}
                   {%- assign lazy_load = true -%}
